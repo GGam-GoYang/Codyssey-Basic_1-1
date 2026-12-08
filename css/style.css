@@ -1,1 +1,16 @@
-/* 레이아웃, 반응형 및 다크 모드 스타일 작성 예정 */
+body {
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 0 22px;
+  color: #222;
+  background: #fff;
+  font: 16px/1.7 Arial, "Malgun Gothic", sans-serif;
+}
+nav { display: flex; flex-wrap: wrap; gap: 20px; }
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { color: #666; }
+section { margin: 36px 0; }
+h1 { margin: 0 0 12px; font-size: 28px; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+h3 { margin: 0; font-size: 16px; font-weight: normal; }
+p { margin: 8px 0; }
