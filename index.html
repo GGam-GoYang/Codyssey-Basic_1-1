@@ -5,14 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>포트폴리오</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body>
   <header>
     <nav aria-label="페이지 메뉴">
-      <a href="#about">소개</a>
-      <a href="#skills">기술</a>
-      <a href="#projects">작업</a>
-      <a href="#contact">연락</a>
+      <button id="menu-toggle" type="button" aria-controls="menu-links" aria-expanded="false" aria-label="메뉴 열기" hidden>☰ 메뉴</button>
+      <div id="menu-links">
+        <a href="#about">소개</a>
+        <a href="#skills">기술</a>
+        <a href="#projects">작업</a>
+        <a href="#contact">연락</a>
+      </div>
+      <button id="theme-toggle" type="button" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="moon" d="M20.7 14.3A9 9 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z"/>
+          <g class="sun">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </g>
+        </svg>
+      </button>
     </nav>
   </header>
   <main>
