@@ -53,3 +53,29 @@ h1 { margin: 0 0 12px; font-size: 28px; }
 h2 { margin: 0 0 8px; font-size: 18px; }
 h3 { margin: 0; font-size: 16px; font-weight: normal; }
 p { margin: 8px 0; }
+
+#contact-form {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 24px;
+  --error: #ad2626;
+}
+[data-theme="dark"] #contact-form { --error: #ffabab; }
+#contact-form input,
+#contact-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+}
+#contact-form textarea { resize: vertical; }
+#contact-form [aria-invalid="true"] { border-color: var(--error); }
+#contact-form small { color: var(--muted); }
+#contact-form small[aria-live] { color: var(--error); }
+#contact-form button { justify-self: start; padding: 6px 20px; }
+#form-status { margin: 0; }

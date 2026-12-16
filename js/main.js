@@ -69,3 +69,50 @@ themeButton.addEventListener('click', () => {
     // 저장할 수 없어도 현재 화면의 테마는 유지
   }
 });
+
+const contactForm = document.querySelector('#contact-form');
+const fields = contactForm.querySelectorAll('[required]');
+const formStatus = document.querySelector('#form-status');
+let submitted = false;
+
+const getError = (field) => {
+  if (!field.value.trim()) {
+    return {
+      name: '이름을 입력해 주세요.',
+      email: '이메일을 입력해 주세요.',
+      message: '메시지를 입력해 주세요.'
+    }[field.id];
+  }
+  if (field.type === 'email' && (field.validity.typeMismatch || !/@[^@]+\.[^@]+$/.test(field.value))) {
+    return '이메일 형식을 확인해 주세요. 예: name@example.com';
+  }
+  return '';
+};
+
+const validateField = (field) => {
+  const error = getError(field);
+  field.setAttribute('aria-invalid', String(Boolean(error)));
+  document.querySelector(`#${field.id}-error`).textContent = error;
+};
+
+fields.forEach((field) => {
+  field.addEventListener('input', () => {
+    formStatus.textContent = '';
+    if (submitted) validateField(field);
+  });
+});
+
+contactForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitted = true;
+  formStatus.textContent = '';
+  fields.forEach(validateField);
+  const firstError = contactForm.querySelector('[aria-invalid="true"]');
+  if (firstError) {
+    firstError.focus();
+    return;
+  }
+  formStatus.textContent = '입력한 내용을 확인했습니다. 모든 항목이 올바른 형식입니다.';
+});
+
+contactForm.querySelector('button').disabled = false;
