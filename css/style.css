@@ -79,3 +79,24 @@ p { margin: 8px 0; }
 #contact-form small[aria-live] { color: var(--error); }
 #contact-form button { justify-self: start; padding: 6px 20px; }
 #form-status { margin: 0; }
+
+#project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+#project-list article {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+  overflow-wrap: anywhere;
+  transition: box-shadow 160ms ease;
+}
+#project-list article:hover,
+#project-list article:focus-within { box-shadow: 0 4px 10px rgb(0 0 0 / 24%); }
+#project-list p { font-size: 15px; }
+#project-list small { margin-top: auto; color: var(--muted); }
+button { transition: color 160ms ease; }

@@ -116,3 +116,51 @@ contactForm.addEventListener('submit', (event) => {
 });
 
 contactForm.querySelector('button').disabled = false;
+
+const projectList = document.querySelector('#project-list');
+const projectStatus = document.querySelector('#project-status');
+const retryProjects = document.querySelector('#retry-projects');
+const reposUrl = 'https://api.github.com/users/GGam-GoYang/repos?sort=updated&direction=desc&per_page=6';
+
+const createProjectCard = ({ name, description, language }) => {
+  const card = document.createElement('article');
+  card.innerHTML = `
+    <h3><a></a></h3>
+    <p></p>
+    <small></small>
+  `;
+  const link = card.querySelector('a');
+  link.href = `https://github.com/GGam-GoYang/${encodeURIComponent(name)}`;
+  link.textContent = name;
+  card.querySelector('p').textContent = description || '설명 없음';
+  card.querySelector('small').textContent = language || '언어 정보 없음';
+  return card;
+};
+
+const renderProjects = (state, repos = []) => {
+  const messages = {
+    loading: '프로젝트를 불러오는 중…',
+    success: '최근 업데이트한 저장소',
+    empty: '표시할 프로젝트가 없습니다.',
+    error: '프로젝트를 불러올 수 없습니다.'
+  };
+  projectStatus.textContent = messages[state];
+  retryProjects.hidden = state !== 'error';
+  projectList.replaceChildren(...repos.map(createProjectCard));
+};
+
+const loadProjects = async () => {
+  renderProjects('loading');
+  try {
+    const response = await fetch(reposUrl, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
+    const repos = await response.json();
+    if (!Array.isArray(repos)) throw new Error('잘못된 저장소 목록');
+    renderProjects(repos.length ? 'success' : 'empty', repos);
+  } catch {
+    renderProjects('error');
+  }
+};
+
+retryProjects.addEventListener('click', loadProjects);
+loadProjects();
