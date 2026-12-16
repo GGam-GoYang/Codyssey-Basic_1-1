@@ -163,4 +163,39 @@ const loadProjects = async () => {
 };
 
 retryProjects.addEventListener('click', loadProjects);
-loadProjects();
+
+const topButton = document.querySelector('#back-to-top');
+const header = document.querySelector('header');
+
+const renderScroll = () => {
+  if (window.scrollY >= 60) navigation.classList.add('scrolled');
+  else navigation.classList.remove('scrolled');
+  topButton.hidden = window.scrollY < 300;
+};
+
+window.addEventListener('scroll', renderScroll, { passive: true });
+renderScroll();
+
+topButton.addEventListener('click', () => {
+  header.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+});
+
+const revealThreshold = 0.2;
+const sectionObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(({ target, intersectionRatio }) => {
+    if (intersectionRatio >= revealThreshold) {
+      target.classList.add('entered');
+      observer.unobserve(target);
+    }
+  });
+}, { threshold: revealThreshold });
+
+document.querySelectorAll('main section:not(#contact)').forEach((section) => {
+  sectionObserver.observe(section);
+});
+
+// 카드가 채워진 뒤 연락 영역의 실제 위치를 기준으로 감지
+loadProjects().then(() => {
+  sectionObserver.observe(document.querySelector('#contact'));
+});

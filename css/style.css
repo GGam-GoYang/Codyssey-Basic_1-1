@@ -1,5 +1,6 @@
 :root {
   --page: #fff;
+  --nav-bg: #f2f2f2;
   --text: #222;
   --muted: #666;
   --line: #888;
@@ -7,6 +8,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --page: #1c1c1c;
+  --nav-bg: #303030;
   --text: #eee;
   --muted: #bbb;
   --line: #888;
@@ -19,7 +21,22 @@ body {
   background: var(--page);
   font: 16px/1.7 Arial, "Malgun Gothic", sans-serif;
 }
-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+html { scroll-padding-top: 76px; }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -22px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 22px;
+  background: var(--page);
+}
+nav.scrolled { background: var(--nav-bg); }
 #menu-links { display: flex; flex-wrap: wrap; gap: 20px; }
 button {
   padding: 5px 10px;
@@ -100,3 +117,24 @@ p { margin: 8px 0; }
 #project-list p { font-size: 15px; }
 #project-list small { margin-top: auto; color: var(--muted); }
 button { transition: color 160ms ease; }
+
+#back-to-top {
+  position: fixed;
+  right: 12px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  background: var(--page);
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  nav { transition: background-color 160ms ease; }
+  section.entered { animation: reveal 300ms ease-out; }
+}
+@keyframes reveal {
+  from { opacity: 0.4; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
