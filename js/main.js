@@ -1,3 +1,30 @@
+const typeGreeting = () => {
+  const greeting = document.querySelector('#greeting');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) return;
+
+  // 원문으로 줄 높이를 확보하고 화면 낭독기에는 한 번만 전달
+  const fullText = document.createElement('span');
+  fullText.classList.add('full-text');
+  fullText.textContent = greeting.textContent;
+  const typed = document.createElement('span');
+  typed.setAttribute('aria-hidden', 'true');
+  greeting.replaceChildren(fullText, typed);
+
+  let index = 0;
+  const timer = setInterval(() => {
+    index += 1;
+    if (motion.matches || index >= fullText.textContent.length) {
+      clearInterval(timer);
+      greeting.textContent = fullText.textContent;
+      return;
+    }
+    typed.textContent = fullText.textContent.slice(0, index);
+  }, 55);
+};
+
+typeGreeting();
+
 const menuButton = document.querySelector('#menu-toggle');
 const menu = document.querySelector('#menu-links');
 const navigation = document.querySelector('nav');
@@ -88,6 +115,13 @@ themeButton.addEventListener('click', () => {
 const contactForm = document.querySelector('#contact-form');
 const fields = contactForm.querySelectorAll('[required]');
 const formStatus = document.querySelector('#form-status');
+const submitButton = contactForm.querySelector('button');
+const formId = contactForm.dataset.formId;
+const canSend = /^[a-z0-9]+$/i.test(formId);
+if (canSend) {
+  document.querySelector('#contact-notice').textContent = '이름, 이메일, 메시지를 Formspree를 통해 전송합니다.';
+  submitButton.textContent = '보내기';
+}
 let submitted = false;
 
 const getError = (field) => {
@@ -117,8 +151,9 @@ fields.forEach((field) => {
   });
 });
 
-contactForm.addEventListener('submit', (event) => {
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (submitButton.disabled) return;
   submitted = true;
   formStatus.textContent = '';
   fields.forEach(validateField);
@@ -127,10 +162,34 @@ contactForm.addEventListener('submit', (event) => {
     firstError.focus();
     return;
   }
-  formStatus.textContent = '입력한 내용을 확인했습니다. 모든 항목이 올바른 형식입니다.';
+  if (!canSend) {
+    formStatus.textContent = '입력한 내용을 확인했습니다. 모든 항목이 올바른 형식입니다.';
+    return;
+  }
+
+  submitButton.disabled = true;
+  fields.forEach((field) => { field.readOnly = true; });
+  formStatus.textContent = '전송 중…';
+  try {
+    const response = await fetch(`https://formspree.io/f/${formId}`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new FormData(contactForm),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error('문의 전송 실패');
+    contactForm.reset();
+    submitted = false;
+    formStatus.textContent = '문의가 접수됐습니다.';
+  } catch {
+    formStatus.textContent = '전송을 확인하지 못했습니다. 입력 내용은 그대로 남아 있습니다.';
+  } finally {
+    fields.forEach((field) => { field.readOnly = false; });
+    submitButton.disabled = false;
+  }
 });
 
-contactForm.querySelector('button').disabled = false;
+submitButton.disabled = false;
 
 const projectList = document.querySelector('#project-list');
 const projectStatus = document.querySelector('#project-status');
@@ -152,6 +211,28 @@ const createProjectCard = ({ name, description, language }) => {
   return card;
 };
 
+const projectFilters = document.querySelector('#project-filters');
+const languageOf = (repo) => repo.language || '언어 정보 없음';
+
+const setupFilters = (repos) => {
+  const languages = [...new Set(repos.map(languageOf))].sort();
+  const buttons = ['전체', ...languages].map((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(index === 0));
+    button.addEventListener('click', () => {
+      const visible = index === 0 ? repos : repos.filter((repo) => languageOf(repo) === label);
+      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      projectList.replaceChildren(...visible.map(createProjectCard));
+      projectStatus.textContent = `${label} · ${visible.length}개 저장소`;
+    });
+    return button;
+  });
+  projectFilters.replaceChildren(...buttons);
+  projectFilters.hidden = repos.length === 0;
+};
+
 const renderProjects = (state, repos = []) => {
   const messages = {
     loading: '프로젝트를 불러오는 중…',
@@ -161,6 +242,7 @@ const renderProjects = (state, repos = []) => {
   };
   projectStatus.textContent = messages[state];
   retryProjects.hidden = state !== 'error';
+  setupFilters(repos);
   projectList.replaceChildren(...repos.map(createProjectCard));
 };
 

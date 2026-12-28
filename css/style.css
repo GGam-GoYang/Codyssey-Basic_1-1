@@ -219,3 +219,20 @@ footer small { flex-basis: 100%; }
   .about-cards, .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   footer small { flex-basis: auto; margin-right: auto; }
 }
+
+#greeting { display: grid; }
+#greeting span { grid-area: 1 / 1; }
+#greeting .full-text { opacity: 0; }
+#project-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+#project-filters button { border-radius: 6px; font-size: 14px; }
+#project-filters button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--page);
+  border-color: var(--text);
+}
+#contact-form button:disabled { opacity: 0.6; cursor: wait; }

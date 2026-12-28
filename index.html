@@ -33,7 +33,7 @@
   <main>
     <section id="hero">
       <h1>포트폴리오</h1>
-      <p>반갑습니다. GG-GY의 작업을 소개합니다.</p>
+      <p id="greeting">반갑습니다. GG-GY의 작업을 소개합니다.</p>
       <a class="cta" href="#projects">작업 보기 <span aria-hidden="true">↓</span></a>
     </section>
     <section id="about">
@@ -81,29 +81,30 @@
       <h2>작업</h2>
       <p id="project-status" role="status"></p>
       <button id="retry-projects" type="button" hidden>다시 시도</button>
+      <div id="project-filters" role="group" aria-label="프로젝트 언어" hidden></div>
       <div id="project-list"></div>
       <a href="https://github.com/GGam-GoYang?tab=repositories">GitHub에서 전체 저장소 보기</a>
     </section>
     <section id="contact">
       <h2>연락</h2>
-      <form id="contact-form" novalidate>
+      <form id="contact-form" method="post" data-form-id="mpprbwwo" novalidate>
         <div>
           <label for="name">이름</label>
-          <input id="name" type="text" autocomplete="name" required aria-describedby="name-error">
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
           <small id="name-error" aria-live="polite"></small>
         </div>
         <div>
           <label for="email">이메일</label>
-          <input id="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
           <small id="email-error" aria-live="polite"></small>
         </div>
         <div>
           <label for="message">메시지</label>
-          <textarea id="message" rows="4" required aria-describedby="message-error"></textarea>
+          <textarea id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
           <small id="message-error" aria-live="polite"></small>
         </div>
-        <small>입력 확인용입니다. 실제 메일은 발송되지 않습니다.</small>
-        <button type="submit" disabled>제출</button>
+        <small id="contact-notice">이름, 이메일, 메시지를 Formspree를 통해 전송합니다.</small>
+        <button type="submit" disabled>보내기</button>
         <p id="form-status" role="status"></p>
       </form>
     </section>
