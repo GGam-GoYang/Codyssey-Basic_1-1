@@ -43,9 +43,13 @@ desktop.addEventListener('change', () => {
 
 const themeButton = document.querySelector('#theme-toggle');
 const themeKey = 'portfolio.theme';
-let theme = 'light';
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let selectedTheme = null;
+
+const currentTheme = () => selectedTheme ?? (systemTheme.matches ? 'dark' : 'light');
 
 const renderTheme = () => {
+  const theme = currentTheme();
   document.documentElement.dataset.theme = theme;
   const label = theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환';
   themeButton.setAttribute('aria-label', label);
@@ -53,18 +57,23 @@ const renderTheme = () => {
 };
 
 try {
-  if (localStorage.getItem(themeKey) === 'dark') theme = 'dark';
+  const saved = localStorage.getItem(themeKey);
+  if (saved === 'dark' || saved === 'light') selectedTheme = saved;
 } catch {
-  // 저장소 접근이 제한된 경우 기본 테마 사용
+  // 저장소 접근이 제한된 경우 시스템 설정 사용
 }
 renderTheme();
 themeButton.hidden = false;
 
+systemTheme.addEventListener('change', () => {
+  if (selectedTheme === null) renderTheme();
+});
+
 themeButton.addEventListener('click', () => {
-  theme = theme === 'light' ? 'dark' : 'light';
+  selectedTheme = currentTheme() === 'light' ? 'dark' : 'light';
   renderTheme();
   try {
-    localStorage.setItem(themeKey, theme);
+    localStorage.setItem(themeKey, selectedTheme);
   } catch {
     // 저장할 수 없어도 현재 화면의 테마는 유지
   }
