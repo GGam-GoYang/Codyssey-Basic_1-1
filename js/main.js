@@ -167,13 +167,28 @@ retryProjects.addEventListener('click', loadProjects);
 const topButton = document.querySelector('#back-to-top');
 const header = document.querySelector('header');
 
+const sectionLinks = [...menu.querySelectorAll('a')];
+const linkedSections = sectionLinks.map((link) => document.querySelector(link.hash));
+
 const renderScroll = () => {
   if (window.scrollY >= 60) navigation.classList.add('scrolled');
   else navigation.classList.remove('scrolled');
   topButton.hidden = window.scrollY < 300;
+
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+  const current = atEnd
+    ? sectionLinks.findIndex((link) => link.hash === (location.hash === '#footer' ? '#footer' : '#contact'))
+    : linkedSections.findLastIndex((section) => section.getBoundingClientRect().top <= 100);
+  sectionLinks.forEach((link, index) => {
+    if (index === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
 };
 
 window.addEventListener('scroll', renderScroll, { passive: true });
+window.addEventListener('resize', renderScroll);
+window.addEventListener('hashchange', renderScroll);
+new ResizeObserver(renderScroll).observe(document.querySelector('main'));
 renderScroll();
 
 topButton.addEventListener('click', () => {
