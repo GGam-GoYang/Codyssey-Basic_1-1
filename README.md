@@ -4,21 +4,27 @@
 
 코디세이에서 공부한 기술과 최근 작업을 한 페이지에 모았습니다. 소개와 기술 스택은 HTML로 작성하고, 작업 목록은 GitHub의 공개 저장소에서 가져옵니다.
 
-AI 작성 프로토타입입니다. 아래 자동 검사 결과는 로컬 작업본 기준입니다.
+AI를 활용해 작성한 프로젝트입니다. 로컬과 배포 환경의 자동 검사 결과는 [기능 검증 결과](#10-기능-검증-결과)에 구분해 기록했습니다.
 
 ## 2. 배포 정보
 
 | 항목 | 상태 |
 | --- | --- |
 | 저장소 | [Codyssey-Basic_1-1](https://github.com/GGam-GoYang/Codyssey-Basic_1-1) |
-| GitHub Pages | 미배포 · 배포 후 URL 등록 예정 |
-| 배포 환경 검사 | 최신 Chrome에서 반응형 화면, 메뉴, 테마, 스크롤, API, 문의 폼 확인 예정 |
+| GitHub Pages | [포트폴리오 열기](https://ggam-goyang.github.io/Codyssey-Basic_1-1/) |
+| 배포 환경 검사 | 메뉴·테마·스크롤·폼 확인. GitHub API 정상 응답 재확인 예정 |
 
 ## 3. 실행 화면
 
-| 데스크톱 | 모바일 | 다크 모드 |
-| --- | --- | --- |
-| 배포 후 추가 예정 | 배포 후 추가 예정 | 배포 후 추가 예정 |
+GitHub Pages에서 Google Chrome for Testing으로 캡처한 화면입니다. 이미지를 누르면 원본을 볼 수 있습니다.
+
+| 데스크톱 · 1440×980 | 다크 모드 · 1440×980 |
+| --- | --- |
+| [![데스크톱 화면](images/screenshots/desktop.png)](images/screenshots/desktop.png) | [![다크 모드 화면](images/screenshots/dark.png)](images/screenshots/dark.png) |
+
+**모바일 · 390×844**
+
+<a href="images/screenshots/mobile.png"><img src="images/screenshots/mobile.png" width="260" alt="모바일 화면의 메뉴와 소개 카드"></a>
 
 ## 4. 사용 기술
 
@@ -39,7 +45,11 @@ Codyssey-Basic_1-1/
 ├── js/
 │   └── main.js         # 메뉴, 테마, 폼, 저장소 조회, 스크롤
 ├── images/
-│   └── profile.png     # GitHub 프로필 사진
+│   ├── profile.png     # GitHub 프로필 사진
+│   └── screenshots/
+│       ├── desktop.png
+│       ├── mobile.png
+│       └── dark.png
 └── README.md           # 프로젝트 소개와 실행 방법, 검증 결과
 ```
 
@@ -82,7 +92,13 @@ GitHub의 비인증 API는 일반적으로 IP당 시간당 60회로 제한되므
 
 ## 10. 기능 검증 결과
 
-화면 크기별 동작과 문의 폼은 Google Chrome for Testing으로 자동 검사했습니다.
+### GitHub Pages
+
+- Chrome for Testing 159에서 390px·1440px 메뉴, 섹션 이동, 맨 위 복귀, 폼 오류 및 정상 입력 처리를 확인했습니다.
+- 다크 모드로 전환한 뒤 새로고침해도 설정이 유지됐습니다.
+- 검사 환경의 비인증 API 호출 한도 소진으로 실제 403 응답과 재시도 버튼을 확인했습니다. 모의 응답으로는 403 이후 재시도 시 카드가 표시됐습니다.
+
+### 로컬 자동 검사
 
 | 검사 환경 | 확인 내용 |
 | --- | --- |
@@ -90,10 +106,10 @@ GitHub의 비인증 API는 일반적으로 IP당 시간당 60회로 제한되므
 | Chrome · 390, 1440px | 공백·빈칸, 이메일 형식, 유효한 입력 처리 확인 |
 | Chrome · 390, 1440px | 시스템 테마 변경, 수동 선택 우선 적용, 새로고침 후 설정 유지 확인 |
 | 스크롤·접근성 | 59/60px 및 299/300px 경계, 20% 진입, 맨 위 복귀, 이미지 대체 텍스트와 폼 라벨 연결 확인 |
-| 실제 GitHub 응답 | 이전 정상 응답에서 저장소 5개의 이름·설명·언어·링크 확인. 최근 검사에서는 비인증 한도 소진 시 오류 안내 확인 |
+| 실제 GitHub 응답 | 공개 저장소 5개의 이름·설명·언어·링크 확인 |
 | 모의 응답 | 빈 목록, 403·500 오류, 네트워크 실패, 재시도 후 복구 확인 |
 
-외부 CSS·JS 연결은 확인했습니다. VS Code + Live Server 실습 환경과 배포 사이트 검사는 아직 확인하지 않았습니다.
+외부 CSS·JS 연결은 확인했습니다. VS Code + Live Server 실습 환경은 아직 확인하지 않았습니다.
 
 ## 11. 필수 구현 체크리스트
 
