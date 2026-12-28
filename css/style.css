@@ -58,8 +58,8 @@ button {
 .brand { margin-right: auto; text-decoration: none; font-weight: bold; }
 #theme-toggle { padding: 11px; border: 0; }
 #theme-toggle svg { display: block; }
-[data-theme="light"] .sun,
-[data-theme="dark"] .moon { display: none; }
+:root:not(.dark) .sun,
+:root.dark .moon { display: none; }
 nav.enhanced #menu-links { display: none; }
 nav.enhanced #menu-links.active {
   display: flex;

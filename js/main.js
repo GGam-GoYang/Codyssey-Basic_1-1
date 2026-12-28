@@ -1,3 +1,14 @@
+// 여러 이벤트와 렌더링 함수가 함께 쓰는 값만 한 곳에서 관리합니다.
+const STATE = {
+  menuOpen: false,
+  selectedTheme: null,
+  submitted: false,
+  sending: false,
+  projects: [],
+  projectStatus: 'loading',
+  selectedLanguage: '전체'
+};
+
 const typeGreeting = () => {
   const greeting = document.querySelector('#greeting');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,13 +40,12 @@ const menuButton = document.querySelector('#menu-toggle');
 const menu = document.querySelector('#menu-links');
 const navigation = document.querySelector('nav');
 const desktop = window.matchMedia('(min-width: 768px)');
-let menuOpen = false;
 
 const renderMenu = () => {
-  menu.classList.toggle('active', menuOpen);
-  menuButton.setAttribute('aria-expanded', String(menuOpen));
-  menuButton.setAttribute('aria-label', menuOpen ? '메뉴 닫기' : '메뉴 열기');
-  menuButton.textContent = menuOpen ? '× 닫기' : '☰ 메뉴';
+  menu.classList.toggle('active', STATE.menuOpen);
+  menuButton.setAttribute('aria-expanded', String(STATE.menuOpen));
+  menuButton.setAttribute('aria-label', STATE.menuOpen ? '메뉴 닫기' : '메뉴 열기');
+  menuButton.textContent = STATE.menuOpen ? '× 닫기' : '☰ 메뉴';
 };
 
 menuButton.hidden = false;
@@ -43,43 +53,43 @@ navigation.classList.add('enhanced');
 renderMenu();
 
 menuButton.addEventListener('click', () => {
-  menuOpen = !menuOpen;
+  STATE.menuOpen = !STATE.menuOpen;
   renderMenu();
 });
 
 menu.querySelectorAll('a').forEach((link) => {
   link.addEventListener('click', () => {
-    menuOpen = false;
+    STATE.menuOpen = false;
     renderMenu();
     if (!desktop.matches) menuButton.focus();
   });
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menuOpen) {
-    menuOpen = false;
+  if (event.key === 'Escape' && STATE.menuOpen) {
+    STATE.menuOpen = false;
     renderMenu();
     menuButton.focus();
   }
 });
 
 desktop.addEventListener('change', () => {
-  menuOpen = false;
+  STATE.menuOpen = false;
   renderMenu();
 });
 
 const themeButton = document.querySelector('#theme-toggle');
 const themeKey = 'portfolio.theme';
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-let selectedTheme = null;
 
-const currentTheme = () => selectedTheme ?? (systemTheme.matches ? 'dark' : 'light');
+const currentTheme = () => STATE.selectedTheme ?? (systemTheme.matches ? 'dark' : 'light');
 
 const renderTheme = () => {
   const theme = currentTheme();
   const root = document.documentElement;
   root.classList.add('switching-theme');
   root.dataset.theme = theme;
+  root.classList.toggle('dark', theme === 'dark');
   const label = theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환';
   themeButton.setAttribute('aria-label', label);
   themeButton.title = label;
@@ -91,7 +101,7 @@ const renderTheme = () => {
 
 try {
   const saved = localStorage.getItem(themeKey);
-  if (saved === 'dark' || saved === 'light') selectedTheme = saved;
+  if (saved === 'dark' || saved === 'light') STATE.selectedTheme = saved;
 } catch {
   // 저장소 접근이 제한된 경우 시스템 설정 사용
 }
@@ -99,14 +109,14 @@ renderTheme();
 themeButton.hidden = false;
 
 systemTheme.addEventListener('change', () => {
-  if (selectedTheme === null) renderTheme();
+  if (STATE.selectedTheme === null) renderTheme();
 });
 
 themeButton.addEventListener('click', () => {
-  selectedTheme = currentTheme() === 'light' ? 'dark' : 'light';
+  STATE.selectedTheme = currentTheme() === 'light' ? 'dark' : 'light';
   renderTheme();
   try {
-    localStorage.setItem(themeKey, selectedTheme);
+    localStorage.setItem(themeKey, STATE.selectedTheme);
   } catch {
     // 저장할 수 없어도 현재 화면의 테마는 유지
   }
@@ -122,7 +132,6 @@ if (canSend) {
   document.querySelector('#contact-notice').textContent = '이름, 이메일, 메시지를 Formspree를 통해 전송합니다.';
   submitButton.textContent = '보내기';
 }
-let submitted = false;
 
 const getError = (field) => {
   if (!field.value.trim()) {
@@ -147,14 +156,20 @@ const validateField = (field) => {
 fields.forEach((field) => {
   field.addEventListener('input', () => {
     formStatus.textContent = '';
-    if (submitted) validateField(field);
+    if (STATE.submitted) validateField(field);
   });
 });
 
+const setSending = (sending) => {
+  STATE.sending = sending;
+  submitButton.disabled = STATE.sending;
+  fields.forEach((field) => { field.readOnly = STATE.sending; });
+};
+
 contactForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (submitButton.disabled) return;
-  submitted = true;
+  if (STATE.sending) return;
+  STATE.submitted = true;
   formStatus.textContent = '';
   fields.forEach(validateField);
   const firstError = contactForm.querySelector('[aria-invalid="true"]');
@@ -167,8 +182,7 @@ contactForm.addEventListener('submit', async (event) => {
     return;
   }
 
-  submitButton.disabled = true;
-  fields.forEach((field) => { field.readOnly = true; });
+  setSending(true);
   formStatus.textContent = '전송 중…';
   try {
     const response = await fetch(`https://formspree.io/f/${formId}`, {
@@ -179,17 +193,16 @@ contactForm.addEventListener('submit', async (event) => {
     });
     if (!response.ok) throw new Error('문의 전송 실패');
     contactForm.reset();
-    submitted = false;
+    STATE.submitted = false;
     formStatus.textContent = '문의가 접수됐습니다.';
   } catch {
     formStatus.textContent = '전송을 확인하지 못했습니다. 입력 내용은 그대로 남아 있습니다.';
   } finally {
-    fields.forEach((field) => { field.readOnly = false; });
-    submitButton.disabled = false;
+    setSending(false);
   }
 });
 
-submitButton.disabled = false;
+setSending(false);
 
 const projectList = document.querySelector('#project-list');
 const projectStatus = document.querySelector('#project-status');
@@ -214,49 +227,70 @@ const createProjectCard = ({ name, description, language }) => {
 const projectFilters = document.querySelector('#project-filters');
 const languageOf = (repo) => repo.language || '언어 정보 없음';
 
-const setupFilters = (repos) => {
-  const languages = [...new Set(repos.map(languageOf))].sort();
-  const buttons = ['전체', ...languages].map((label, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      const visible = index === 0 ? repos : repos.filter((repo) => languageOf(repo) === label);
-      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      projectList.replaceChildren(...visible.map(createProjectCard));
-      projectStatus.textContent = `${label} · ${visible.length}개 저장소`;
-    });
-    return button;
+const renderProjectList = () => {
+  const { projects, selectedLanguage } = STATE;
+  const visible = selectedLanguage === '전체'
+    ? projects
+    : projects.filter((repo) => languageOf(repo) === selectedLanguage);
+
+  projectFilters.querySelectorAll('button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === selectedLanguage));
   });
-  projectFilters.replaceChildren(...buttons);
-  projectFilters.hidden = repos.length === 0;
+  projectList.replaceChildren(...visible.map(createProjectCard));
+  return visible.length;
 };
 
-const renderProjects = (state, repos = []) => {
+projectFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-language]');
+  if (!button) return;
+  STATE.selectedLanguage = button.dataset.language;
+  const count = renderProjectList();
+  projectStatus.textContent = `${STATE.selectedLanguage} · ${count}개 저장소`;
+});
+
+const renderProjects = () => {
   const messages = {
     loading: '프로젝트를 불러오는 중…',
     success: '최근 업데이트한 저장소',
     empty: '표시할 프로젝트가 없습니다.',
     error: '프로젝트를 불러올 수 없습니다.'
   };
-  projectStatus.textContent = messages[state];
-  retryProjects.hidden = state !== 'error';
-  setupFilters(repos);
-  projectList.replaceChildren(...repos.map(createProjectCard));
+  retryProjects.hidden = STATE.projectStatus !== 'error';
+  projectFilters.hidden = STATE.projectStatus !== 'success';
+  if (STATE.projectStatus === 'success') {
+    const languages = [...new Set(STATE.projects.map(languageOf))].sort();
+    const buttons = ['전체', ...languages].map((language) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.language = language;
+      button.textContent = language;
+      return button;
+    });
+    projectFilters.replaceChildren(...buttons);
+    renderProjectList();
+  } else {
+    projectFilters.replaceChildren();
+    projectList.replaceChildren();
+  }
+  projectStatus.textContent = messages[STATE.projectStatus];
 };
 
 const loadProjects = async () => {
-  renderProjects('loading');
+  STATE.projects = [];
+  STATE.selectedLanguage = '전체';
+  STATE.projectStatus = 'loading';
+  renderProjects();
   try {
     const response = await fetch(reposUrl, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
     const repos = await response.json();
     if (!Array.isArray(repos)) throw new Error('잘못된 저장소 목록');
-    renderProjects(repos.length ? 'success' : 'empty', repos);
+    STATE.projects = repos;
+    STATE.projectStatus = repos.length ? 'success' : 'empty';
   } catch {
-    renderProjects('error');
+    STATE.projectStatus = 'error';
   }
+  renderProjects();
 };
 
 retryProjects.addEventListener('click', loadProjects);
