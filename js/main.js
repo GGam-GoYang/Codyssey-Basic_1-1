@@ -50,10 +50,16 @@ const currentTheme = () => selectedTheme ?? (systemTheme.matches ? 'dark' : 'lig
 
 const renderTheme = () => {
   const theme = currentTheme();
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  root.classList.add('switching-theme');
+  root.dataset.theme = theme;
   const label = theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환';
   themeButton.setAttribute('aria-label', label);
   themeButton.title = label;
+
+  // 새 테마를 한 번에 적용한 뒤 호버와 스크롤 효과를 다시 켠다.
+  void root.offsetWidth;
+  root.classList.remove('switching-theme');
 };
 
 try {

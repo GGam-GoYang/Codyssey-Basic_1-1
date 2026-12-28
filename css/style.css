@@ -19,6 +19,9 @@
   --muted: #bbb;
   --line: #888;
 }
+/* 테마 변경 중에만 요소별 색상 전환을 멈춘다. */
+:root.switching-theme * { transition-duration: 0s; }
+
 body {
   max-width: 640px;
   margin: 40px auto;
