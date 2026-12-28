@@ -16,15 +16,11 @@ AI를 활용해 작성한 프로젝트입니다. 로컬과 배포 환경의 자�
 
 ## 3. 실행 화면
 
-GitHub Pages에서 Google Chrome for Testing으로 캡처한 화면입니다. 이미지를 누르면 원본을 볼 수 있습니다.
+GitHub Pages에서 Chrome for Testing으로 촬영한 첫 화면입니다. 이미지를 누르면 원본을 볼 수 있습니다.
 
-| 데스크톱 · 1440×980 | 다크 모드 · 1440×980 |
-| --- | --- |
-| [![데스크톱 화면](images/screenshots/desktop.png)](images/screenshots/desktop.png) | [![다크 모드 화면](images/screenshots/dark.png)](images/screenshots/dark.png) |
-
-**모바일 · 390×844**
-
-<a href="images/screenshots/mobile.png"><img src="images/screenshots/mobile.png" width="260" alt="모바일 화면의 메뉴와 소개 카드"></a>
+| 데스크톱 | 모바일 | 다크 모드 |
+| :---: | :---: | :---: |
+| <a href="images/screenshots/desktop.png"><img src="images/screenshots/desktop.png" width="353" alt="데스크톱 첫 화면"></a> | <a href="images/screenshots/mobile.png"><img src="images/screenshots/mobile.png" width="97" alt="모바일 첫 화면"></a> | <a href="images/screenshots/dark.png"><img src="images/screenshots/dark.png" width="353" alt="다크 모드 첫 화면"></a> |
 
 ## 4. 사용 기술
 
@@ -34,6 +30,7 @@ GitHub Pages에서 Google Chrome for Testing으로 캡처한 화면입니다. �
 | CSS | 테마 변수, Flexbox 메뉴, Grid 카드, 반응형 레이아웃 |
 | JavaScript | DOM 이벤트, 폼 검증, 테마 저장, 화면 진입 감지 |
 | GitHub REST API | 공개 저장소 조회 및 카드 갱신 |
+| Formspree | 문의 폼 접수 및 이메일 전송 |
 
 ## 5. 프로젝트 구조
 
@@ -71,7 +68,7 @@ Codyssey-Basic_1-1/
 | 테마 버튼 클릭 | 테마 변경 및 localStorage 저장 | 색상과 달·해 아이콘 변경, 새로고침 후 유지 |
 | 최초 조회·재시도 | 로딩 → 성공·빈 목록·오류 | 저장소 카드, 빈 목록 안내 또는 재시도 버튼 표시 |
 | 언어 선택 | 기존 목록 필터링 | 선택 버튼과 카드, 결과 개수 갱신 |
-| 문의 제출·입력 수정 | 입력값별 오류 확인 | 해당 필드의 오류 또는 입력 확인 메시지 표시 |
+| 문의 제출·입력 수정 | 입력값 검사 → 전송 중 → 접수 또는 실패 | 항목별 오류 안내, 접수 시 폼 초기화, 실패 시 입력 유지 |
 
 ## 8. 구현 기준
 
@@ -90,8 +87,6 @@ Codyssey-Basic_1-1/
 2. Live Server 확장을 설치한 뒤 `index.html`에서 **Open with Live Server**를 선택합니다.
 3. 최신 Chrome에서 페이지를 확인합니다. 별도 빌드나 패키지 설치는 필요하지 않습니다.
 
-GitHub의 비인증 API는 일반적으로 IP당 시간당 60회로 제한되므로 반복 새로고침에 주의합니다.
-
 ## 10. 기능 검증 결과
 
 ### GitHub Pages
@@ -99,7 +94,7 @@ GitHub의 비인증 API는 일반적으로 IP당 시간당 60회로 제한되므
 - Chrome for Testing 159에서 390px·1440px 메뉴, 섹션 이동, 맨 위 복귀, 폼 오류 및 정상 입력 처리를 확인했습니다.
 - 다크 모드로 전환한 뒤 새로고침해도 설정이 유지됐습니다.
 - GitHub API 실제 응답(HTTP 200)과 저장소 카드 5개의 이름·설명·언어·링크가 일치했습니다.
-- 검사 환경의 비인증 API 호출 한도 소진으로 실제 403 응답과 재시도 버튼을 확인했습니다. 모의 응답으로는 403 이후 재시도 시 카드가 표시됐습니다.
+- 실제 403 응답에서 재시도 버튼을 확인했습니다. 모의 검사에서는 재시도 후 카드가 다시 표시됐습니다.
 
 ### 로컬 자동 검사
 
