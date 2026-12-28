@@ -6,6 +6,7 @@ const STATE = {
   sending: false,
   projects: [],
   projectStatus: 'loading',
+  projectError: '',
   selectedLanguage: '전체'
 };
 
@@ -207,7 +208,7 @@ setSending(false);
 const projectList = document.querySelector('#project-list');
 const projectStatus = document.querySelector('#project-status');
 const retryProjects = document.querySelector('#retry-projects');
-const reposUrl = 'https://api.github.com/users/GGam-GoYang/repos?sort=updated&direction=desc&per_page=6';
+const reposUrl = 'https://api.github.com/users/GGam-GoYang/repos?sort=updated&direction=desc&per_page=100';
 
 const createProjectCard = ({ name, description, language }) => {
   const card = document.createElement('article');
@@ -251,9 +252,9 @@ projectFilters.addEventListener('click', (event) => {
 const renderProjects = () => {
   const messages = {
     loading: '프로젝트를 불러오는 중…',
-    success: '최근 업데이트한 저장소',
-    empty: '표시할 프로젝트가 없습니다.',
-    error: '프로젝트를 불러올 수 없습니다.'
+    success: '최근 업데이트한 코디세이 저장소',
+    empty: '표시할 코디세이 프로젝트가 없습니다.',
+    error: `프로젝트를 불러올 수 없습니다. ${STATE.projectError}`
   };
   retryProjects.hidden = STATE.projectStatus !== 'error';
   projectFilters.hidden = STATE.projectStatus !== 'success';
@@ -279,16 +280,34 @@ const loadProjects = async () => {
   STATE.projects = [];
   STATE.selectedLanguage = '전체';
   STATE.projectStatus = 'loading';
+  STATE.projectError = '';
   renderProjects();
   try {
     const response = await fetch(reposUrl, { signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
+    if (!response.ok) {
+      const limited = response.status === 429 ||
+        (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0');
+      STATE.projectError = limited
+        ? 'GitHub 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.'
+        : `GitHub 응답 오류(HTTP ${response.status})입니다.`;
+      STATE.projectStatus = 'error';
+      renderProjects();
+      return;
+    }
     const repos = await response.json();
     if (!Array.isArray(repos)) throw new Error('잘못된 저장소 목록');
-    STATE.projects = repos;
-    STATE.projectStatus = repos.length ? 'success' : 'empty';
-  } catch {
+    // 언어 필터와 카드가 같은 코디세이 목록을 사용하도록 먼저 선별합니다.
+    STATE.projects = repos.filter((repo) => /^codyssey-/i.test(repo?.name)).slice(0, 6);
+    STATE.projectStatus = STATE.projects.length ? 'success' : 'empty';
+  } catch (error) {
     STATE.projectStatus = 'error';
+    if (error.name === 'TimeoutError') {
+      STATE.projectError = 'GitHub 응답 시간이 초과됐습니다.';
+    } else if (error instanceof TypeError) {
+      STATE.projectError = 'GitHub에 연결하지 못했습니다. 네트워크 상태를 확인해 주세요.';
+    } else {
+      STATE.projectError = '저장소 목록을 읽지 못했습니다.';
+    }
   }
   renderProjects();
 };
