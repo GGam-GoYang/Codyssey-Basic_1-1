@@ -207,8 +207,17 @@ setSending(false);
 
 const projectList = document.querySelector('#project-list');
 const projectStatus = document.querySelector('#project-status');
+const projectCount = document.querySelector('#project-count');
 const retryProjects = document.querySelector('#retry-projects');
 const reposUrl = 'https://api.github.com/users/GGam-GoYang/repos?sort=updated&direction=desc&per_page=100';
+
+// 2026-12-28 GitHub 공개 응답에서 확인한 목록. 첫 방문에도 외부 요청 없이 표시합니다.
+const savedProjects = [
+  { name: 'Codyssey-Basic_1-1', description: 'AI/SW Basic 1-1 portfolio starter', language: 'JavaScript' },
+  { name: 'Codyssey-E1-3', description: null, language: 'Python' },
+  { name: 'Codyssey-E1-2', description: null, language: 'Python' },
+  { name: 'Codyssey-E1-1', description: 'Codyssey E1-1 Personal Mission', language: 'HTML' }
+];
 
 const createProjectCard = ({ name, description, language }) => {
   const card = document.createElement('article');
@@ -246,19 +255,25 @@ projectFilters.addEventListener('click', (event) => {
   if (!button) return;
   STATE.selectedLanguage = button.dataset.language;
   const count = renderProjectList();
-  projectStatus.textContent = `${STATE.selectedLanguage} · ${count}개 저장소`;
+  projectCount.textContent = `${STATE.selectedLanguage} · ${count}개 저장소`;
 });
 
-const renderProjects = () => {
+const renderProjectStatus = () => {
   const messages = {
-    loading: '프로젝트를 불러오는 중…',
+    loading: '저장된 목록을 표시하고 있습니다. 최신 프로젝트를 불러오는 중…',
     success: '최근 업데이트한 코디세이 저장소',
     empty: '표시할 코디세이 프로젝트가 없습니다.',
-    error: `프로젝트를 불러올 수 없습니다. ${STATE.projectError}`
+    error: `최신 프로젝트를 불러올 수 없습니다. ${STATE.projectError} 2026. 12. 28. 기준 목록입니다.`
   };
   retryProjects.hidden = STATE.projectStatus !== 'error';
-  projectFilters.hidden = STATE.projectStatus !== 'success';
-  if (STATE.projectStatus === 'success') {
+  projectStatus.textContent = messages[STATE.projectStatus];
+};
+
+const renderProjects = () => {
+  renderProjectStatus();
+  projectFilters.hidden = STATE.projects.length === 0;
+  projectCount.textContent = '';
+  if (STATE.projects.length) {
     const languages = [...new Set(STATE.projects.map(languageOf))].sort();
     const buttons = ['전체', ...languages].map((language) => {
       const button = document.createElement('button');
@@ -268,17 +283,21 @@ const renderProjects = () => {
       return button;
     });
     projectFilters.replaceChildren(...buttons);
-    renderProjectList();
+    if (!buttons.some((button) => button.dataset.language === STATE.selectedLanguage)) {
+      STATE.selectedLanguage = '전체';
+    }
+    const count = renderProjectList();
+    if (STATE.selectedLanguage !== '전체') {
+      projectCount.textContent = `${STATE.selectedLanguage} · ${count}개 저장소`;
+    }
   } else {
     projectFilters.replaceChildren();
     projectList.replaceChildren();
   }
-  projectStatus.textContent = messages[STATE.projectStatus];
 };
 
 const loadProjects = async () => {
-  STATE.projects = [];
-  STATE.selectedLanguage = '전체';
+  STATE.projects = savedProjects;
   STATE.projectStatus = 'loading';
   STATE.projectError = '';
   renderProjects();
@@ -291,7 +310,7 @@ const loadProjects = async () => {
         ? 'GitHub 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.'
         : `GitHub 응답 오류(HTTP ${response.status})입니다.`;
       STATE.projectStatus = 'error';
-      renderProjects();
+      renderProjectStatus();
       return;
     }
     const repos = await response.json();
@@ -308,6 +327,8 @@ const loadProjects = async () => {
     } else {
       STATE.projectError = '저장소 목록을 읽지 못했습니다.';
     }
+    renderProjectStatus();
+    return;
   }
   renderProjects();
 };
